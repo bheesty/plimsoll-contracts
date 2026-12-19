@@ -259,3 +259,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/post_wasm_size_comment.sh "${{ github.repository }}" "${{ github.event.pull_request.number }}" /tmp/size-report.md
+
+  wasm-reproducibility:
+    name: wasm reproducibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Stellar CLI (checksum verified)
+        uses: ./.github/actions/install-stellar-cli
+      # Build twice in separate target directories so no artifact from the
+      # first pass can be reused by the second. The two sets of wasm must have
+      # identical SHA-256 hashes for the release hashes to be reproducible.
+      - name: Build wasm (pass 1)
+        env:
+          CARGO_TARGET_DIR: target/repro-pass-1
+        run: stellar contract build --locked
+      - name: Build wasm (pass 2)
+        env:
+          CARGO_TARGET_DIR: target/repro-pass-2
+        run: stellar contract build --locked
+      - name: Compare wasm hashes
+        run: |
+          python3 scripts/check_wasm_reproducibility.py \
+            target/repro-pass-1 target/repro-pass-2
+
