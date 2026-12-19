@@ -1362,6 +1362,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "plimsoll-bench"
+version = "0.1.0"
+dependencies = [
+ "coverage-ledger",
+ "plimsoll-types",
+ "reporter-registry",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "plimsoll-e2e"
 version = "0.1.0"
 dependencies = [

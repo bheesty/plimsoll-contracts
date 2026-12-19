@@ -286,3 +286,21 @@ jobs:
           python3 scripts/check_wasm_reproducibility.py \
             target/repro-pass-1 target/repro-pass-2
 
+  benchmarks:
+    name: coverage benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@v2
+      - name: Run coverage hot-path benchmarks
+        run: cargo run --release -p plimsoll-bench -- --json target/benchmarks.json
+      - name: Add benchmark table to the run summary
+        run: python3 scripts/summarize_benchmarks.py target/benchmarks.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-benchmarks
+          path: target/benchmarks.json
+          if-no-files-found: error
