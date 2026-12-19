@@ -180,7 +180,6 @@ enum DataKey {
     /// The SEP-41 token whose `total_supply()` replaces the posted snapshot.
     NativeSupply(Address),
     /// Maps a deprecated asset SAC to its successor SAC (at most one hop).
-    Alias(Address),}
     Alias(Address),
     /// Index of all listed asset SACs, in listing order.
     Assets,

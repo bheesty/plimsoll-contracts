@@ -286,6 +286,14 @@ jobs:
           python3 scripts/check_wasm_reproducibility.py \
             target/repro-pass-1 target/repro-pass-2
 
+  storage-key-collisions:
+    name: storage key collisions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check every contract module for colliding storage keys
+        run: python3 scripts/check_storage_key_collisions.py
+
   benchmarks:
     name: coverage benchmarks
     runs-on: ubuntu-latest

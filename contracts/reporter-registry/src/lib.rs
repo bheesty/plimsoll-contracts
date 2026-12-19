@@ -65,10 +65,6 @@ enum DataKey {
     /// Unix-timestamp at which the reporter's registration expires.
     Expiry(Address),
     ReporterDisplayName(Address),
-    /// Unix-timestamp at which the reporter's registration expires.
-    Expiry(Address),
-    ReporterDisplayName(Address),
-
     Metadata(Address),
     Stake(Address),
     PendingUpgrade,

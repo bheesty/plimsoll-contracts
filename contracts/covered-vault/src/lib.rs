@@ -48,10 +48,7 @@ enum DataKey {
     Config,
     Balance(Address),
     WithdrawalQueue,
-    Admin,
     PendingAdmin,
-    PendingAdmin,
-    Admin,
     WithdrawalDelay,
     PendingWithdrawal(Address),
 }
