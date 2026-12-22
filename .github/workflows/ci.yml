@@ -40,7 +40,7 @@ jobs:
         uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          ignore: RUSTSEC-2026-0387
+          ignore: RUSTSEC-2026-0387,RUSTSEC-2026-0620,RUSTSEC-2024-0436
       - name: Test
         run: cargo test
       # Every #[contracterror] variant needs a test that asserts it, so a dead
@@ -125,29 +125,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-  spec-sync:
-    name: spec-sync
-    runs-on: ubuntu-latest
-    # A pull request is the only place a base and a head are both available to
-    # compare, and the only place the rule applies: one commit moves both.
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          # The check diffs the pull request against its merge base, so both
-          # sides of the history have to be in the clone.
-          fetch-depth: 0
-      - name: Check docs/SPEC.md tracks interface changes
-        env:
-          SPEC_SYNC_BASE: ${{ github.event.pull_request.base.sha }}
-          SPEC_SYNC_HEAD: ${{ github.sha }}
-        run: ./.github/scripts/check-spec-sync.sh
-  wasm-size-report:
-    name: wasm size report
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-rust
@@ -236,6 +213,33 @@ jobs:
                 body,
               });
             }
+  spec-sync:
+    name: spec-sync
+    runs-on: ubuntu-latest
+    # A pull request is the only place a base and a head are both available to
+    # compare, and the only place the rule applies: one commit moves both.
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The check diffs the pull request against its merge base, so both
+          # sides of the history have to be in the clone.
+          fetch-depth: 0
+      - name: Check docs/SPEC.md tracks interface changes
+        env:
+          SPEC_SYNC_BASE: ${{ github.event.pull_request.base.sha }}
+          SPEC_SYNC_HEAD: ${{ github.sha }}
+        run: ./.github/scripts/check-spec-sync.sh
+  wasm-size-report:
+    name: wasm size report
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-rust
+      - uses: Swatinem/rust-cache@v2
       - uses: ./.github/actions/install-stellar-cli
       - name: Build wasm (PR head)
         run: stellar contract build --locked

@@ -19,9 +19,12 @@ use std::hint::black_box;
 use std::time::{Duration, Instant};
 
 use coverage_ledger::{CoverageLedger, CoverageLedgerClient};
-use plimsoll_types::{Role, Tier, coverage_bps};
+use plimsoll_types::{coverage_bps, Role, Tier};
 use reporter_registry::{ReporterRegistry, ReporterRegistryClient};
-use soroban_sdk::{Address, BytesN, Env, String};
+use soroban_sdk::{
+    testutils::{Address as _, Ledger as _},
+    Address, BytesN, Env, String as SorobanString,
+};
 
 const T0: u64 = 1_700_000_000;
 const UNIT: i128 = 10_000_000;
@@ -61,8 +64,8 @@ fn hash(env: &Env, byte: u8) -> BytesN<32> {
     BytesN::from_array(env, &[byte; 32])
 }
 
-fn uri(env: &Env) -> String {
-    String::from_str(env, "https://example.org/attestation-2026-09.pdf")
+fn uri(env: &Env) -> SorobanString {
+    SorobanString::from_str(env, "https://example.org/attestation-2026-09.pdf")
 }
 
 struct Fixture {
@@ -94,8 +97,14 @@ fn setup() -> Fixture {
     registry.set_reporter(
         &poster,
         &Role::SupplyPoster,
-        &String::from_str(&env, "indexer"),
+        &SorobanString::from_str(&env, "indexer"),
     );
+    registry.set_reporter(
+        &issuer,
+        &Role::Auditor,
+        &SorobanString::from_str(&env, "issuer"),
+    );
+    registry.set_ledger(&ledger_id);
 
     Fixture {
         env,
